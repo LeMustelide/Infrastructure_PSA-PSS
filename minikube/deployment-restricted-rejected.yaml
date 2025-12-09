@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: restricted-deployment
+  namespace: restricted-namespace
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: restricted-app
+  template:
+    metadata:
+      labels:
+        app: restricted-app
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: restricted-container-rejected
+        image: nginx:1.21.6
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: "250m"
+            memory: "256Mi"
+            ephemeral-storage: "1Gi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        securityContext:
+          privileged: true # Conteneur privilégié (violation)
+          allowPrivilegeEscalation: true # Autorisation d'escalade de privilèges (violation)
+          runAsNonRoot: false # Utilisation de root (violation)
+          runAsUser: 0 # Définit explicitement root (violation)
